@@ -6,20 +6,15 @@
 <title>Мини-ап MAX — прототип</title>
 <style>
   :root {
-    --blue:#3478f6;
-    --ink:#172033;
-    --muted:#778198;
-    --line:#e9edf4;
-    --bg:#f2f4f8;
-    --green:#20a874;
-    --red:#dc4c54;
+    --blue:#3478f6; --ink:#172033; --muted:#778198;
+    --line:#e9edf4; --bg:#f2f4f8; --green:#20a874;
   }
   * { box-sizing:border-box }
   body {
     margin:0; background:var(--bg); color:var(--ink);
     font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   }
-  button, input, select { font:inherit }
+  button,input,select { font:inherit }
   .topbar {
     position:sticky; top:0; z-index:5; display:flex; gap:10px;
     align-items:center; justify-content:space-between; flex-wrap:wrap;
@@ -52,7 +47,7 @@
   }
   main { padding:20px 20px 94px; min-height:610px; position:relative }
   h1 { font-size:25px; line-height:1.16; margin:8px 0 10px; letter-spacing:-.5px }
-  h2 { font-size:17px; margin:0 0 10px }
+  h2 { font-size:19px; margin:0 0 8px }
   p { color:var(--muted); margin:7px 0 16px }
   .eyebrow {
     font-size:12px; color:var(--muted); font-weight:700;
@@ -80,18 +75,27 @@
   }
   .btn.secondary { background:#eef3ff; color:var(--blue) }
   .btn.ghost { background:#fff; color:var(--ink); border:1px solid var(--line) }
-  .btn.danger { background:#fff0f0; color:var(--red) }
   .btn:active { transform:scale(.99) }
   .field { margin:15px 0 }
   label { display:block; font-size:13px; font-weight:700; margin-bottom:7px }
-  input, .wide-select {
+  input,.wide-select {
     width:100%; border:1px solid #dfe4ed; border-radius:12px;
     padding:13px; outline:none; background:#fff; color:var(--ink);
   }
-  input:focus, .wide-select:focus {
+  input:focus,.wide-select:focus {
     border-color:var(--blue); box-shadow:0 0 0 3px #3478f619;
   }
   .hint { font-size:12px; color:var(--muted); margin-top:6px }
+  .stepper {
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:8px; border:1px solid var(--line); border-radius:14px; padding:8px 12px;
+  }
+  .stepper button {
+    border:0; background:#eef3ff; color:var(--blue); border-radius:10px;
+    width:42px; height:42px; font-size:23px; cursor:pointer;
+  }
+  .stepper button:disabled { opacity:.4; cursor:not-allowed }
+  .litres { font-size:24px; font-weight:800 }
   .qr {
     width:210px; height:210px; margin:18px auto; border:10px solid #fff;
     outline:1px solid var(--line); border-radius:8px;
@@ -130,13 +134,8 @@
   .navbtn { border:0; background:none; color:var(--muted); cursor:pointer }
   .navbtn b { display:block; font-size:19px; margin-bottom:2px }
   .navbtn.active { color:var(--blue) }
-  .note {
-    font-size:12px; padding:11px 12px; border-radius:12px;
-    background:#fff6e7; color:#805a17;
-  }
   .back { border:0; background:none; color:var(--blue); padding:0; font-weight:700; cursor:pointer }
 
-  /* Экран запроса телефона: фон приложения и нижняя мобильная панель */
   .permission-bg {
     min-height:590px; margin:-20px; padding:42px 22px 210px;
     background:linear-gradient(180deg,#f5f8ff 0%,#eef2f9 100%);
@@ -145,14 +144,12 @@
   .bottom-sheet {
     position:absolute; left:0; right:0; bottom:0; z-index:2;
     padding:22px 20px 28px; background:#fff;
-    border-radius:24px 24px 0 0;
-    box-shadow:0 -10px 35px #17203318;
+    border-radius:24px 24px 0 0; box-shadow:0 -10px 35px #17203318;
   }
   .sheet-handle {
     width:38px;height:4px;border-radius:9px;background:#d9deea;
     margin:-8px auto 18px;
   }
-  .bottom-sheet h2 { font-size:19px; margin-bottom:8px }
   .bottom-sheet p { font-size:13px; margin:0 0 8px }
   .toast {
     position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
@@ -177,7 +174,7 @@
   <section class="phone">
     <div class="statusbar"><span>9:41</span><span>● ● ●　▰</span></div>
     <div class="apphead">
-      <div class="appname">⛽ Топливо рядом</div><div class="avatar">М</div>
+      <div class="appname">⛽  Топливо рядом</div><div class="avatar">М</div>
     </div>
     <main id="view"></main>
     <nav class="bottomnav" id="nav"></nav>
@@ -186,7 +183,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const phonePrompt = (declined = false, next = "D04") => `
+const driverPhonePrompt = declined => `
   <div class="permission-bg">
     <div class="eyebrow">Доступ к сервису</div>
     <h1>Проверяем доступ</h1>
@@ -196,11 +193,11 @@ const phonePrompt = (declined = false, next = "D04") => `
     <div class="sheet-handle"></div>
     <h2>Поделиться номером телефона?</h2>
     ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
-    <button class="btn" data-go="${next}">Поделиться</button>
+    <button class="btn" data-go="D04">Поделиться</button>
     <button class="btn ghost" data-go="D02">Не делиться</button>
   </section>`;
 
-const controllerPhonePrompt = (declined = false) => `
+const controllerPhonePrompt = declined => `
   <div class="permission-bg">
     <div class="eyebrow">Доступ к сервису</div>
     <h1>Проверяем доступ</h1>
@@ -216,8 +213,8 @@ const controllerPhonePrompt = (declined = false) => `
 
 const screens = {
   driver: [
-    ["D01","Проверка доступа",phonePrompt(false,"D04")],
-    ["D02","Отказ в передаче телефона",phonePrompt(true,"D04")],
+    ["D01","Проверка доступа",driverPhonePrompt(false)],
+    ["D02","Отказ в передаче телефона",driverPhonePrompt(true)],
 
     ["D03","Нет доступа",
       `<div class="warning-icon">!</div>
@@ -285,8 +282,8 @@ const screens = {
        <div class="field">
          <label for="car-select">Автомобиль</label>
          <select id="car-select" class="wide-select">
-           <option>А123ВС 78</option>
-           <option>О456КТ 78</option>
+           <option value="20">А123ВС 78</option>
+           <option value="30">О456КТ 78</option>
          </select>
        </div>
        <div class="field">
@@ -305,10 +302,12 @@ const screens = {
        </div>
        <div class="field">
          <label>Количество топлива</label>
-         <div class="card soft" style="margin:0">
-           <b>20 л</b>
-           <div class="hint">Доступно для выбранного автомобиля</div>
+         <div class="stepper">
+           <button type="button" data-action="minus" aria-label="Уменьшить количество">−</button>
+           <div><span class="litres" id="litres">20</span> л</div>
+           <button type="button" data-action="plus" aria-label="Увеличить количество">＋</button>
          </div>
+         <div class="hint" id="fuel-hint">Минимум 10 л · шаг 10 л · максимум 20 л</div>
        </div>
        <button class="btn" data-action="create-qr">Создать QR-код</button>
        <div class="hint" style="margin-top:12px">QR действует 24 часа. Лимит спишется после сканирования.</div>`],
@@ -319,7 +318,7 @@ const screens = {
        <h1>Покажите QR контролёру</h1>
        <div class="qr" aria-label="Демонстрационный QR-код"></div>
        <div class="card soft">
-         <div class="row"><b>А123ВС 78</b><b>АИ-95 · 20 л</b></div>
+         <div class="row"><b id="qr-car">А123ВС 78</b><b><span id="qr-fuel">АИ-95</span> · <span id="qr-litres">20</span> л</b></div>
          <div class="hint">Действует до 10:30 08.12.2026</div>
        </div>
        <button class="btn secondary" data-action="toast">На весь экран</button>
@@ -331,15 +330,15 @@ const screens = {
        <div class="card">
          <div class="listitem" data-go="D11">
            <div class="row"><b>А123ВС 78 · АИ-95</b><span class="pill">Активен</span></div>
-           <div class="hint">20 л · Сегодня, 09:41　›</div>
+           <div class="hint">20 л · 08.12.2026, 09:41　›</div>
          </div>
          <div class="listitem" data-go="D11">
            <div class="row"><b>О456КТ 78 · ДТ</b><span class="pill gray">Использован</span></div>
-           <div class="hint">10 л · Вчера, 17:20　›</div>
+           <div class="hint">10 л · 07.12.2026, 17:20　›</div>
          </div>
          <div class="listitem" data-go="D11">
            <div class="row"><b>А123ВС 78 · АИ-92</b><span class="pill amber">Истёк</span></div>
-           <div class="hint">10 л · 12 мая, 08:10　›</div>
+           <div class="hint">10 л · 12.05.2026, 08:10　›</div>
          </div>
        </div>
        <p class="hint">История QR по всем вашим автомобилям.</p>`],
@@ -351,7 +350,7 @@ const screens = {
          <div class="row"><b>Статус</b><span class="pill">Активен</span></div>
          <div class="listitem"><small>Автомобиль</small><br><b>А123ВС 78</b></div>
          <div class="listitem"><small>Топливо и количество</small><br><b>АИ-95 · 20 л</b></div>
-         <div class="listitem"><small>Создан</small><br><b>Сегодня, 09:41</b></div>
+         <div class="listitem"><small>Создан</small><br><b>08.12.2026, 09:41</b></div>
          <div class="listitem"><small>Действует до</small><br><b>10:30 08.12.2026</b></div>
        </div>
        <button class="btn secondary" data-go="D09">Показать QR</button>`],
@@ -384,7 +383,7 @@ const screens = {
        <button class="btn ghost" data-go="C08">Посмотреть ошибки сканирования</button>`],
 
     ["C04","Наведение камеры",
-     `<button class="back" data-go="C03">← Закрыть камеру</button>
+      `<button class="back" data-go="C03">← Закрыть камеру</button>
        <div class="scanner" style="margin-top:16px">
          <div class="scanframe"></div>
          <div class="scanlabel">Наведите камеру на QR-код</div>
@@ -405,7 +404,6 @@ const screens = {
            <b>Активен до 10:30 09.12.2026</b>
          </div>
        </div>
-       <div class="note">Перед подтверждением сервер должен проверить QR и лимит. В архитектуре отдельный метод предпросмотра не указан.</div>
        <button class="btn" data-go="C06">Перейти к подтверждению</button>`],
 
     ["C06","Подтверждение выдачи",
@@ -447,6 +445,7 @@ const screens = {
 
 let currentRole = "driver";
 let currentScreen = "D04";
+let requestedLitres = 20;
 
 function fillScreenPicker() {
   const picker = document.getElementById("screen");
@@ -471,14 +470,16 @@ function render() {
   const nav = currentRole === "driver"
     ? [["D04","⌂","Главная"],["D08","＋","Создать QR"],["D10","▤","История"]]
     : [["C03","▦","Сканер"],["C08","!","Ошибки"]];
-
   document.getElementById("nav").innerHTML = nav.map(([id,icon,label]) =>
     `<button class="navbtn ${currentScreen===id ? "active" : ""}" data-go="${id}">
       <b>${icon}</b>${label}
     </button>`
   ).join("");
+
+  if (currentScreen === "D08") updateFuelControls();
 }
-  function go(id) {
+
+function go(id) {
   if (!screens[currentRole].some(screen => screen[0] === id)) return;
   currentScreen = id;
   render();
@@ -492,6 +493,28 @@ function toast(message) {
   window.toastTimer = setTimeout(() => el.style.display = "none", 2400);
 }
 
+function getCarMax() {
+  const select = document.getElementById("car-select");
+  return select ? Number(select.value) : 20;
+}
+
+function updateFuelControls() {
+  const amount = document.getElementById("litres");
+  const hint = document.getElementById("fuel-hint");
+  const max = getCarMax();
+  if (!amount || !hint) return;
+
+  requestedLitres = Math.min(Math.max(requestedLitres, 10), max);
+  requestedLitres = Math.floor(requestedLitres / 10) * 10;
+  amount.textContent = requestedLitres;
+  hint.textContent = `Минимум 10 л · шаг 10 л · максимум ${max} л`;
+
+  const minus = document.querySelector('[data-action="minus"]');
+  const plus = document.querySelector('[data-action="plus"]');
+  if (minus) minus.disabled = requestedLitres <= 10;
+  if (plus) plus.disabled = requestedLitres >= max;
+}
+
 document.getElementById("role").addEventListener("change", event => {
   currentRole = event.target.value;
   currentScreen = currentRole === "driver" ? "D04" : "C03";
@@ -500,6 +523,13 @@ document.getElementById("role").addEventListener("change", event => {
 
 document.getElementById("screen").addEventListener("change", event => {
   go(event.target.value);
+});
+
+document.addEventListener("change", event => {
+  if (event.target.id === "car-select") {
+    requestedLitres = Math.min(requestedLitres, getCarMax());
+    updateFuelControls();
+  }
 });
 
 document.addEventListener("click", event => {
@@ -523,14 +553,27 @@ document.addEventListener("click", event => {
   } else if (action === "save-plate") {
     toast("Демонстрация: номер сохранён");
     go("D06");
+  } else if (action === "minus") {
+    requestedLitres = Math.max(10, requestedLitres - 10);
+    updateFuelControls();
+  } else if (action === "plus") {
+    requestedLitres = Math.min(getCarMax(), requestedLitres + 10);
+    updateFuelControls();
   } else if (action === "create-qr") {
     const fuel = document.getElementById("fuel-select")?.value;
     if (!fuel) {
       toast("Выберите вид топлива");
-    } else {
-      toast("Демонстрация: QR-код создан");
-      go("D09");
+      return;
     }
+
+    const carSelect = document.getElementById("car-select");
+    const carNumber = carSelect?.selectedIndex === 1 ? "О456КТ 78" : "А123ВС 78";
+    document.getElementById("qr-car").textContent = carNumber;
+    document.getElementById("qr-fuel").textContent = fuel;
+    document.getElementById("qr-litres").textContent = requestedLitres;
+
+    toast("Демонстрация: QR-код создан");
+    go("D09");
   } else if (action === "toast") {
     toast("Демонстрационный режим полного экрана");
   }
