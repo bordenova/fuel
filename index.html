@@ -23,7 +23,7 @@
   .brand { font-weight:800; letter-spacing:-.3px }
   .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
   .controls select {
-    max-width:240px; padding:9px 11px; border:1px solid var(--line);
+    max-width:240px; padding:9px 36px 9px 11px; border:1px solid var(--line);
     border-radius:10px; background:#fff; color:var(--ink);
   }
   .layout { display:flex; justify-content:center; padding:24px 12px 40px }
@@ -42,8 +42,9 @@
   }
   .appname { font-weight:800; font-size:14px }
   .avatar {
-    width:32px; height:32px; display:grid; place-items:center;
-    border-radius:50%; background:#eaf1ff; color:var(--blue); font-weight:800;
+    width:34px; height:34px; display:grid; place-items:center;
+    border-radius:50%; background:#eaf1ff; color:var(--blue);
+    font-weight:800; font-size:12px; border:1px solid #d9e6ff;
   }
   main { padding:20px 20px 94px; min-height:610px; position:relative }
   h1 { font-size:25px; line-height:1.16; margin:8px 0 10px; letter-spacing:-.5px }
@@ -80,10 +81,18 @@
   label { display:block; font-size:13px; font-weight:700; margin-bottom:7px }
   input,.wide-select {
     width:100%; border:1px solid #dfe4ed; border-radius:12px;
-    padding:13px; outline:none; background:#fff; color:var(--ink);
+    padding:13px; outline:none; background-color:#fff; color:var(--ink);
   }
   input:focus,.wide-select:focus {
     border-color:var(--blue); box-shadow:0 0 0 3px #3478f619;
+  }
+  /* Увеличен отступ справа, чтобы стрелка селекта не прилегала к краю */
+  .wide-select {
+    appearance:none; -webkit-appearance:none;
+    padding-right:48px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23778198' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;
+    background-position:right 16px center;
   }
   .hint { font-size:12px; color:var(--muted); margin-top:6px }
   .stepper {
@@ -103,7 +112,7 @@
     position:relative;
   }
   .qr:after {
-    content:"MAX"; position:absolute; inset:75px; background:#fff;
+    content:"ТР"; position:absolute; inset:75px; background:#fff;
     display:grid; place-items:center; font-size:12px; font-weight:900;
     color:var(--blue); border-radius:4px;
   }
@@ -126,6 +135,8 @@
   .warning-icon { color:#a96b05;background:#fff2d8 }
   .listitem { padding:13px 0; border-bottom:1px solid var(--line) }
   .listitem:last-child { border-bottom:0 }
+  .history-item { cursor:pointer }
+  .history-item:hover { background:#fafbfe }
   .bottomnav {
     position:absolute; bottom:0; left:0; right:0; display:flex;
     justify-content:space-around; padding:11px 8px 17px;
@@ -135,9 +146,8 @@
   .navbtn b { display:block; font-size:19px; margin-bottom:2px }
   .navbtn.active { color:var(--blue) }
   .back { border:0; background:none; color:var(--blue); padding:0; font-weight:700; cursor:pointer }
-
   .permission-bg {
-    min-height:590px; margin:-20px; padding:42px 22px 210px;
+    min-height:590px; margin:-20px; padding:42px 22px 50px;
     background:linear-gradient(180deg,#f5f8ff 0%,#eef2f9 100%);
   }
   .permission-bg h1 { font-size:26px }
@@ -151,6 +161,10 @@
     margin:-8px auto 18px;
   }
   .bottom-sheet p { font-size:13px; margin:0 0 8px }
+  .refusal-screen { min-height:560px; display:flex; flex-direction:column }
+  .refusal-screen .btn { margin-top:auto }
+  .error-row { display:flex; align-items:flex-start; gap:9px }
+  .error-icon { flex:0 0 20px; color:#d88c16; font-size:16px; line-height:1.3 }
   .toast {
     position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
     background:#202633; color:#fff; padding:12px 16px; border-radius:12px;
@@ -174,7 +188,8 @@
   <section class="phone">
     <div class="statusbar"><span>9:41</span><span>● ● ●　▰</span></div>
     <div class="apphead">
-      <div class="appname">⛽  Топливо рядом</div><div class="avatar">М</div>
+      <div class="appname">⛽ Топливо рядом</div>
+      <div class="avatar" aria-label="Логотип ТР">ТР</div>
     </div>
     <main id="view"></main>
     <nav class="bottomnav" id="nav"></nav>
@@ -183,45 +198,78 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const driverPhonePrompt = declined => `
-  <div class="permission-bg">
-    <div class="eyebrow">Доступ к сервису</div>
-    <h1>Проверяем доступ</h1>
-    <p>Запрашиваем номер телефона</p>
-  </div>
-  <section class="bottom-sheet">
-    <div class="sheet-handle"></div>
-    <h2>Поделиться номером телефона?</h2>
-    ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
-    <button class="btn" data-go="D04">Поделиться</button>
-    <button class="btn ghost" data-go="D02">Не делиться</button>
-  </section>`;
+const pad = n => String(n).padStart(2, "0");
+const formatDate = date => `${pad(date.getDate())}.${pad(date.getMonth()+1)}.${date.getFullYear()}`;
+const formatTime = date => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+const formatDateTime = date => `${formatDate(date)}, ${formatTime(date)}`;
+const formatTimeDate = date => `${formatTime(date)} ${formatDate(date)}`;
 
-const controllerPhonePrompt = declined => `
-  <div class="permission-bg">
-    <div class="eyebrow">Доступ к сервису</div>
-    <h1>Проверяем доступ</h1>
-    <p>Запрашиваем номер телефона</p>
-  </div>
-  <section class="bottom-sheet">
-    <div class="sheet-handle"></div>
-    <h2>Поделиться номером телефона?</h2>
-    ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
-    <button class="btn" data-go="C03">Поделиться</button>
-    <button class="btn ghost" data-go="C02">Не делиться</button>
-  </section>`;
+const now = new Date();
+const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+const twoDaysAgo = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
+const fiveDaysAgo = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);
+
+const history = [
+  {
+    id:"sample-active", plate:"А123ВС 78", fuel:"АИ-95", litres:20,
+    status:"ACTIVE", createdAt:now, finishedAt:tomorrow
+  },
+  {
+    id:"sample-used", plate:"О456КТ 78", fuel:"ДТ", litres:10,
+    status:"SCANNED", createdAt:twoDaysAgo,
+    finishedAt:new Date(twoDaysAgo.getTime() + 24*60*60*1000),
+    scannedAt:new Date(twoDaysAgo.getTime() + 3*60*60*1000)
+  },
+  {
+    id:"sample-expired", plate:"А123ВС 78", fuel:"АИ-92", litres:10,
+    status:"EXPIRED", createdAt:fiveDaysAgo,
+    finishedAt:new Date(fiveDaysAgo.getTime() + 24*60*60*1000)
+  }
+];
+
+let currentRole = "driver";
+let currentScreen = "D04";
+let requestedLitres = 20;
+let selectedQrId = "sample-active";
+
+function phonePrompt(role, declined = false) {
+  const next = role === "driver" ? "D04" : "C03";
+  const refusal = role === "driver" ? "D02" : "C02";
+  return `
+    <div class="permission-bg">
+      <div class="eyebrow">Доступ к сервису</div>
+      <h1>Проверяем доступ</h1>
+      <p>Запрашиваем номер телефона</p>
+    </div>
+    <section class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h2>Поделиться номером телефона?</h2>
+      ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
+      <button class="btn" data-go="${next}">Поделиться</button>
+      <button class="btn ghost" data-go="${refusal}">Не делиться</button>
+    </section>`;
+}
+
+function refusalScreen(role) {
+  const start = role === "driver" ? "D01" : "C01";
+  return `
+    <div class="refusal-screen">
+      <div class="eyebrow">Доступ к сервису</div>
+      <h1>Нет доступа</h1>
+      <p>Чтобы продолжить, необходимо поделиться номером телефона</p>
+      <button class="btn" data-go="${start}">Поделиться</button>
+    </div>`;
+}
 
 const screens = {
   driver: [
-    ["D01","Проверка доступа",driverPhonePrompt(false)],
-    ["D02","Отказ в передаче телефона",driverPhonePrompt(true)],
-
+    ["D01","Проверка доступа",phonePrompt("driver")],
+    ["D02","Нет доступа",refusalScreen("driver")],
     ["D03","Нет доступа",
       `<div class="warning-icon">!</div>
        <h1>Учётная запись неактивна</h1>
        <p>Создание и использование новых QR-кодов недоступно. Обратитесь к администратору.</p>
        <button class="btn ghost" data-go="D01">Повторить проверку</button>`],
-
     ["D04","Главная водителя",
       `<div class="eyebrow">Ваши автомобили</div>
        <h1>Автомобили</h1>
@@ -242,7 +290,6 @@ const screens = {
        <button class="btn" data-go="D08">Создать QR</button>
        <button class="btn ghost" data-go="D05">＋ Добавить машину</button>
        <button class="btn ghost" data-go="D10">История QR</button>`],
-
     ["D05","Добавление машины",
       `<button class="back" data-go="D04">← Назад</button>
        <h1>Добавить автомобиль</h1>
@@ -253,7 +300,6 @@ const screens = {
          <div class="hint">От 1 до 15 символов. Категория по умолчанию — личная.</div>
        </div>
        <button class="btn" data-action="add-car">Добавить автомобиль</button>`],
-
     ["D06","Карточка машины",
       `<button class="back" data-go="D04">← К автомобилям</button>
        <div class="card soft" style="margin-top:18px">
@@ -265,7 +311,6 @@ const screens = {
        <button class="btn secondary" data-go="D07">Изменить госномер</button>
        <button class="btn ghost" data-go="D10">История QR этой машины</button>
        <p class="hint">Удаление машины и изменение категории пока не предусмотрены.</p>`],
-
     ["D07","Изменение номера",
       `<button class="back" data-go="D06">← Назад</button>
        <h1>Изменить номер</h1>
@@ -275,7 +320,6 @@ const screens = {
        </div>
        <button class="btn" data-action="save-plate">Сохранить</button>
        <button class="btn ghost" data-go="D06">Отмена</button>`],
-
     ["D08","Создание QR",
       `<button class="back" data-go="D04">← На главную</button>
        <h1>Новый QR-код</h1>
@@ -307,71 +351,28 @@ const screens = {
            <div><span class="litres" id="litres">20</span> л</div>
            <button type="button" data-action="plus" aria-label="Увеличить количество">＋</button>
          </div>
-         <div class="hint" id="fuel-hint">Минимум 10 л · шаг 10 л · максимум 20 л</div>
+         <div class="hint" id="fuel-hint"></div>
        </div>
        <button class="btn" data-action="create-qr">Создать QR-код</button>
        <div class="hint" style="margin-top:12px">QR действует 24 часа. Лимит спишется после сканирования.</div>`],
-
-    ["D09","Активный QR",
-      `<button class="back" data-go="D04">← На главную</button>
-       <div class="pill" style="margin-top:15px">● Активен</div>
-       <h1>Покажите QR контролёру</h1>
-       <div class="qr" aria-label="Демонстрационный QR-код"></div>
-       <div class="card soft">
-         <div class="row"><b id="qr-car">А123ВС 78</b><b><span id="qr-fuel">АИ-95</span> · <span id="qr-litres">20</span> л</b></div>
-         <div class="hint">Действует до 10:30 08.12.2026</div>
-       </div>
-       <button class="btn secondary" data-action="toast">На весь экран</button>
-       <button class="btn ghost" data-go="D10">История QR</button>`],
-
-    ["D10","История QR",
-      `<button class="back" data-go="D04">← На главную</button>
-       <h1>История QR</h1>
-       <div class="card">
-         <div class="listitem" data-go="D11">
-           <div class="row"><b>А123ВС 78 · АИ-95</b><span class="pill">Активен</span></div>
-           <div class="hint">20 л · 08.12.2026, 09:41　›</div>
-         </div>
-         <div class="listitem" data-go="D11">
-           <div class="row"><b>О456КТ 78 · ДТ</b><span class="pill gray">Использован</span></div>
-           <div class="hint">10 л · 07.12.2026, 17:20　›</div>
-         </div>
-         <div class="listitem" data-go="D11">
-           <div class="row"><b>А123ВС 78 · АИ-92</b><span class="pill amber">Истёк</span></div>
-           <div class="hint">10 л · 12.05.2026, 08:10　›</div>
-         </div>
-       </div>
-       <p class="hint">История QR по всем вашим автомобилям.</p>`],
-
-    ["D11","Детали QR",
-      `<button class="back" data-go="D10">← К истории</button>
-       <h1>Детали QR</h1>
-       <div class="card">
-         <div class="row"><b>Статус</b><span class="pill">Активен</span></div>
-         <div class="listitem"><small>Автомобиль</small><br><b>А123ВС 78</b></div>
-         <div class="listitem"><small>Топливо и количество</small><br><b>АИ-95 · 20 л</b></div>
-         <div class="listitem"><small>Создан</small><br><b>08.12.2026, 09:41</b></div>
-         <div class="listitem"><small>Действует до</small><br><b>10:30 08.12.2026</b></div>
-       </div>
-       <button class="btn secondary" data-go="D09">Показать QR</button>`],
-
+    ["D09","Активный QR",`<div id="active-qr-content"></div>`],
+    ["D10","История QR",`<div id="history-content"></div>`],
+    ["D11","Детали QR",`<div id="qr-details-content"></div>`],
     ["D12","Ошибки и ограничения",
       `<button class="back" data-go="D04">← На главную</button>
        <h1>Состояния и ошибки</h1>
        <div class="card">
-         <div class="listitem">⚠️  Для машины уже создан активный QR</div>
-         <div class="listitem">⚠️  Недостаточно доступного лимита</div>
-         <div class="listitem">⚠️  QR-код истёк</div>
-         <div class="listitem">⚠️  Учётная запись неактивна</div>
-         <div class="listitem">⚠️  Машина не найдена</div>
-         <div class="listitem">⚠️  Нет соединения. Попробуйте ещё раз.</div>
+         <div class="listitem">⚠️ Для машины уже создан активный QR</div>
+         <div class="listitem">⚠️ Недостаточно доступного лимита</div>
+         <div class="listitem">⚠️ QR-код истёк</div>
+         <div class="listitem">⚠️ Учётная запись неактивна</div>
+         <div class="listitem">⚠️ Машина не найдена</div>
+         <div class="listitem">⚠️ Нет соединения. Попробуйте ещё раз.</div>
        </div>`]
   ],
-
   controller: [
-    ["C01","Проверка доступа",controllerPhonePrompt(false)],
-    ["C02","Отказ в передаче телефона",controllerPhonePrompt(true)],
-
+    ["C01","Проверка доступа",phonePrompt("controller")],
+    ["C02","Нет доступа",refusalScreen("controller")],
     ["C03","Сканер контролёра",
       `<div class="eyebrow">Контролёр · АЗС</div>
        <h1>Сканирование QR</h1>
@@ -381,7 +382,6 @@ const screens = {
        </div>
        <button class="btn" data-go="C04">Открыть камеру</button>
        <button class="btn ghost" data-go="C08">Посмотреть ошибки сканирования</button>`],
-
     ["C04","Наведение камеры",
       `<button class="back" data-go="C03">← Закрыть камеру</button>
        <div class="scanner" style="margin-top:16px">
@@ -390,22 +390,7 @@ const screens = {
        </div>
        <button class="btn" data-go="C05">Показать найденный QR</button>
        <div class="hint">В реальном приложении требуется разрешение на камеру.</div>`],
-
-    ["C05","Данные QR",
-      `<button class="back" data-go="C04">← Сканировать снова</button>
-       <div class="pill" style="margin-top:14px">QR проверен</div>
-       <h1>Проверьте данные</h1>
-       <div class="card">
-         <div class="listitem"><small>Государственный номер</small><br><b>А123ВС 78</b></div>
-         <div class="listitem"><small>Топливо</small><br><b>АИ-95</b></div>
-         <div class="listitem"><small>Количество</small><br><b>20 л</b></div>
-         <div class="listitem">
-           <small>Статус / срок действия</small><br>
-           <b>Активен до 10:30 09.12.2026</b>
-         </div>
-       </div>
-       <button class="btn" data-go="C06">Перейти к подтверждению</button>`],
-
+    ["C05","Данные QR",`<div id="controller-qr-content"></div>`],
     ["C06","Подтверждение выдачи",
       `<button class="back" data-go="C05">← Назад</button>
        <h1>Подтвердить выдачу?</h1>
@@ -416,7 +401,6 @@ const screens = {
        <p>После подтверждения QR станет использованным, а остаток лимита уменьшится.</p>
        <button class="btn" data-go="C07">Подтвердить выдачу</button>
        <button class="btn ghost" data-go="C03">Отмена</button>`],
-
     ["C07","Успешное сканирование",
       `<div class="success-icon">✓</div>
        <div class="pill">Выдача подтверждена</div>
@@ -426,26 +410,104 @@ const screens = {
          <p style="text-align:center;margin-bottom:0">Выдано 20 л топлива</p>
        </div>
        <button class="btn" data-go="C03">Сканировать следующий QR</button>`],
-
     ["C08","Ошибки сканирования",
       `<button class="back" data-go="C03">← К сканеру</button>
        <h1>Не удалось подтвердить</h1>
        <div class="card">
-         <div class="listitem">QR-код не распознан</div>
-         <div class="listitem">QR-код не найден</div>
-         <div class="listitem">QR уже использован</div>
-         <div class="listitem">QR истёк</div>
-         <div class="listitem">Недостаточно остатка лимита</div>
-         <div class="listitem">Учётная запись контролёра неактивна</div>
-         <div class="listitem">Нет соединения с сервером</div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>QR-код не распознан</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>QR-код не найден</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>QR уже использован</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>QR истёк</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>Недостаточно остатка лимита</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>Учётная запись контролёра неактивна</span></div>
+         <div class="listitem error-row"><span class="error-icon">⚠️</span><span>Нет соединения с сервером</span></div>
        </div>
        <button class="btn" data-go="C04">Повторить сканирование</button>`]
   ]
 };
 
-let currentRole = "driver";
-let currentScreen = "D04";
-let requestedLitres = 20;
+function getQr(id) {
+  return history.find(qr => qr.id === id) || history[0];
+}
+
+function statusLabel(qr) {
+  if (qr.status === "SCANNED") return ["Использован","gray"];
+  if (qr.status === "EXPIRED") return ["Истёк","amber"];
+  return ["Активен",""];
+}
+
+function renderActiveQr() {
+  const qr = getQr(selectedQrId);
+  document.getElementById("active-qr-content").innerHTML = `
+    <button class="back" data-go="D04">← На главную</button>
+    <div class="pill" style="margin-top:15px">● Активен</div>
+    <h1>Покажите QR контролёру</h1>
+    <div class="qr" aria-label="Демонстрационный QR-код"></div>
+    <div class="card soft">
+      <div class="row"><b>${qr.plate}</b><b>${qr.fuel} · ${qr.litres} л</b></div>
+      <div class="hint">Действует до ${formatTimeDate(qr.finishedAt)}</div>
+    </div>
+    <button class="btn secondary" data-action="toast">На весь экран</button>
+    <button class="btn ghost" data-go="D10">История QR</button>`;
+}
+
+function renderHistory() {
+  const sorted = [...history].sort((a,b) => b.createdAt - a.createdAt);
+  const rows = sorted.map(qr => {
+    const [label, cls] = statusLabel(qr);
+    return `
+      <div class="listitem history-item" data-open-qr="${qr.id}">
+        <div class="row">
+          <b>${qr.plate} · ${qr.fuel}</b>
+          <span class="pill ${cls}">${label}</span>
+        </div>
+        <div class="hint">${qr.litres} л · ${formatDateTime(qr.createdAt)}　›</div>
+      </div>`;
+  }).join("");
+
+  document.getElementById("history-content").innerHTML = `
+    <button class="back" data-go="D04">← На главную</button>
+    <h1>История QR</h1>
+    <div class="card">${rows || "<p>Пока нет QR-кодов</p>"}</div>
+    <p class="hint">История QR по всем вашим автомобилям.</p>`;
+}
+
+function renderQrDetails() {
+  const qr = getQr(selectedQrId);
+  const [label, cls] = statusLabel(qr);
+  const isActive = qr.status === "ACTIVE";
+
+  document.getElementById("qr-details-content").innerHTML = `
+    <button class="back" data-go="D10">← К истории</button>
+    <h1>Детали QR</h1>
+    <div class="card">
+      <div class="row"><b>Статус</b><span class="pill ${cls}">${label}</span></div>
+      <div class="listitem"><small>Автомобиль</small><br><b>${qr.plate}</b></div>
+      <div class="listitem"><small>Топливо и количество</small><br><b>${qr.fuel} · ${qr.litres} л</b></div>
+      <div class="listitem"><small>Создан</small><br><b>${formatTimeDate(qr.createdAt)}</b></div>
+      <div class="listitem"><small>${isActive ? "Действует до" : "Срок действия до"}</small><br><b>${formatTimeDate(qr.finishedAt)}</b></div>
+      ${qr.scannedAt ? `<div class="listitem"><small>Отсканирован</small><br><b>${formatTimeDate(qr.scannedAt)}</b></div>` : ""}
+    </div>
+    ${isActive ? `<button class="btn secondary" data-go="D09">Показать QR</button>` : ""}`;
+}
+
+function renderControllerQr() {
+  const qr = getQr(selectedQrId);
+  document.getElementById("controller-qr-content").innerHTML = `
+    <button class="back" data-go="C04">← Сканировать снова</button>
+    <div class="pill" style="margin-top:14px">QR проверен</div>
+    <h1>Проверьте данные</h1>
+    <div class="card">
+      <div class="listitem"><small>Государственный номер</small><br><b>${qr.plate}</b></div>
+      <div class="listitem"><small>Топливо</small><br><b>${qr.fuel}</b></div>
+      <div class="listitem"><small>Количество</small><br><b>${qr.litres} л</b></div>
+      <div class="listitem">
+        <small>Статус / срок действия</small><br>
+        <b>Активен до ${formatTimeDate(qr.finishedAt)}</b>
+      </div>
+    </div>
+    <button class="btn" data-go="C06">Перейти к подтверждению</button>`;
+}
 
 function fillScreenPicker() {
   const picker = document.getElementById("screen");
@@ -470,6 +532,7 @@ function render() {
   const nav = currentRole === "driver"
     ? [["D04","⌂","Главная"],["D08","＋","Создать QR"],["D10","▤","История"]]
     : [["C03","▦","Сканер"],["C08","!","Ошибки"]];
+
   document.getElementById("nav").innerHTML = nav.map(([id,icon,label]) =>
     `<button class="navbtn ${currentScreen===id ? "active" : ""}" data-go="${id}">
       <b>${icon}</b>${label}
@@ -477,6 +540,10 @@ function render() {
   ).join("");
 
   if (currentScreen === "D08") updateFuelControls();
+  if (currentScreen === "D09") renderActiveQr();
+  if (currentScreen === "D10") renderHistory();
+  if (currentScreen === "D11") renderQrDetails();
+  if (currentScreen === "C05") renderControllerQr();
 }
 
 function go(id) {
@@ -533,6 +600,13 @@ document.addEventListener("change", event => {
 });
 
 document.addEventListener("click", event => {
+  const openQr = event.target.closest("[data-open-qr]");
+  if (openQr) {
+    selectedQrId = openQr.dataset.openQr;
+    go("D11");
+    return;
+  }
+
   const goButton = event.target.closest("[data-go]");
   if (goButton) {
     go(goButton.dataset.go);
@@ -567,12 +641,20 @@ document.addEventListener("click", event => {
     }
 
     const carSelect = document.getElementById("car-select");
-    const carNumber = carSelect?.selectedIndex === 1 ? "О456КТ 78" : "А123ВС 78";
-    document.getElementById("qr-car").textContent = carNumber;
-    document.getElementById("qr-fuel").textContent = fuel;
-    document.getElementById("qr-litres").textContent = requestedLitres;
+    const plate = carSelect?.selectedIndex === 1 ? "О456КТ 78" : "А123ВС 78";
+    const createdAt = new Date();
+    const qr = {
+      id: `qr-${Date.now()}`,
+      plate,
+      fuel,
+      litres: requestedLitres,
+      status:"ACTIVE",
+      createdAt,
+      finishedAt:new Date(createdAt.getTime() + 24*60*60*1000)
+    };
 
-    toast("Демонстрация: QR-код создан");
+    history.unshift(qr);
+    selectedQrId = qr.id;
     go("D09");
   } else if (action === "toast") {
     toast("Демонстрационный режим полного экрана");
