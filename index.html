@@ -6,15 +6,20 @@
 <title>Мини-ап MAX — прототип</title>
 <style>
   :root {
-    --blue:#3478f6; --ink:#172033; --muted:#778198;
-    --line:#e9edf4; --bg:#f2f4f8; --green:#20a874;
-    --red:#dc4c54; --amber:#d88c16;
+    --blue:#3478f6;
+    --ink:#172033;
+    --muted:#778198;
+    --line:#e9edf4;
+    --bg:#f2f4f8;
+    --green:#20a874;
+    --red:#dc4c54;
   }
   * { box-sizing:border-box }
   body {
     margin:0; background:var(--bg); color:var(--ink);
     font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   }
+  button, input, select { font:inherit }
   .topbar {
     position:sticky; top:0; z-index:5; display:flex; gap:10px;
     align-items:center; justify-content:space-between; flex-wrap:wrap;
@@ -22,9 +27,9 @@
   }
   .brand { font-weight:800; letter-spacing:-.3px }
   .controls { display:flex; gap:8px; align-items:center; flex-wrap:wrap }
-  select {
-    max-width:210px; padding:9px 11px; border:1px solid var(--line);
-    border-radius:10px; background:#fff; color:var(--ink); font:inherit;
+  .controls select {
+    max-width:240px; padding:9px 11px; border:1px solid var(--line);
+    border-radius:10px; background:#fff; color:var(--ink);
   }
   .layout { display:flex; justify-content:center; padding:24px 12px 40px }
   .phone {
@@ -45,11 +50,14 @@
     width:32px; height:32px; display:grid; place-items:center;
     border-radius:50%; background:#eaf1ff; color:var(--blue); font-weight:800;
   }
-  main { padding:20px 20px 94px; min-height:610px }
+  main { padding:20px 20px 94px; min-height:610px; position:relative }
   h1 { font-size:25px; line-height:1.16; margin:8px 0 10px; letter-spacing:-.5px }
   h2 { font-size:17px; margin:0 0 10px }
   p { color:var(--muted); margin:7px 0 16px }
-  .eyebrow { font-size:12px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:.7px }
+  .eyebrow {
+    font-size:12px; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:.7px;
+  }
   .card {
     border:1px solid var(--line); border-radius:18px; padding:16px;
     background:#fff; margin:12px 0;
@@ -67,7 +75,7 @@
   .pill.gray { background:#eef0f4; color:#677084 }
   .btn {
     width:100%; border:0; border-radius:13px; padding:14px 16px;
-    background:var(--blue); color:#fff; font:700 15px inherit;
+    background:var(--blue); color:#fff; font-weight:700;
     cursor:pointer; margin-top:10px;
   }
   .btn.secondary { background:#eef3ff; color:var(--blue) }
@@ -76,26 +84,18 @@
   .btn:active { transform:scale(.99) }
   .field { margin:15px 0 }
   label { display:block; font-size:13px; font-weight:700; margin-bottom:7px }
-  input {
+  input, .wide-select {
     width:100%; border:1px solid #dfe4ed; border-radius:12px;
-    padding:13px; font:inherit; outline:none;
+    padding:13px; outline:none; background:#fff; color:var(--ink);
   }
-  input:focus { border-color:var(--blue); box-shadow:0 0 0 3px #3478f619 }
+  input:focus, .wide-select:focus {
+    border-color:var(--blue); box-shadow:0 0 0 3px #3478f619;
+  }
   .hint { font-size:12px; color:var(--muted); margin-top:6px }
-  .fuel-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px }
-  .chip {
-    padding:11px 6px; border:1px solid var(--line); background:#fff;
-    border-radius:11px; font-weight:700; cursor:pointer;
-  }
-  .chip.selected { color:var(--blue); border-color:var(--blue); background:#f3f7ff }
-  .stepper { display:flex; align-items:center; justify-content:space-between; margin-top:8px }
-.stepper button { border:0; background:#eef3ff; color:var(--blue); border-radius:10px; width:40px;height:40px;font-size:20px }
-  .litres { font-size:24px; font-weight:800 }
   .qr {
     width:210px; height:210px; margin:18px auto; border:10px solid #fff;
     outline:1px solid var(--line); border-radius:8px;
-    background:
-      repeating-conic-gradient(#14213d 0 25%,#fff 0 50%) 0 0/18px 18px;
+    background:repeating-conic-gradient(#14213d 0 25%,#fff 0 50%) 0 0/18px 18px;
     position:relative;
   }
   .qr:after {
@@ -104,8 +104,8 @@
     color:var(--blue); border-radius:4px;
   }
   .scanner {
-    height:330px; border-radius:20px; background:
-    radial-gradient(circle at 50% 42%,#43516b,#151b29 75%);
+    height:330px; border-radius:20px;
+    background:radial-gradient(circle at 50% 42%,#43516b,#151b29 75%);
     position:relative; display:grid; place-items:center; color:#fff;
     text-align:center; overflow:hidden;
   }
@@ -127,16 +127,38 @@
     justify-content:space-around; padding:11px 8px 17px;
     border-top:1px solid var(--line); background:#ffffffed;
   }
-  .navbtn { border:0; background:none; color:var(--muted); font:12px inherit; cursor:pointer }
+  .navbtn { border:0; background:none; color:var(--muted); cursor:pointer }
   .navbtn b { display:block; font-size:19px; margin-bottom:2px }
   .navbtn.active { color:var(--blue) }
+  .note {
+    font-size:12px; padding:11px 12px; border-radius:12px;
+    background:#fff6e7; color:#805a17;
+  }
+  .back { border:0; background:none; color:var(--blue); padding:0; font-weight:700; cursor:pointer }
+
+  /* Экран запроса телефона: фон приложения и нижняя мобильная панель */
+  .permission-bg {
+    min-height:590px; margin:-20px; padding:42px 22px 210px;
+    background:linear-gradient(180deg,#f5f8ff 0%,#eef2f9 100%);
+  }
+  .permission-bg h1 { font-size:26px }
+  .bottom-sheet {
+    position:absolute; left:0; right:0; bottom:0; z-index:2;
+    padding:22px 20px 28px; background:#fff;
+    border-radius:24px 24px 0 0;
+    box-shadow:0 -10px 35px #17203318;
+  }
+  .sheet-handle {
+    width:38px;height:4px;border-radius:9px;background:#d9deea;
+    margin:-8px auto 18px;
+  }
+  .bottom-sheet h2 { font-size:19px; margin-bottom:8px }
+  .bottom-sheet p { font-size:13px; margin:0 0 8px }
   .toast {
     position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
     background:#202633; color:#fff; padding:12px 16px; border-radius:12px;
     display:none; z-index:10; max-width:90%; text-align:center;
   }
-  .note { font-size:12px; padding:11px 12px; border-radius:12px; background:#fff6e7; color:#805a17 }
-  .back { border:0; background:none; color:var(--blue); padding:0; font:700 14px inherit; cursor:pointer }
 </style>
 </head>
 <body>
@@ -164,29 +186,262 @@
 <div class="toast" id="toast"></div>
 
 <script>
+const phonePrompt = (declined = false, next = "D04") => `
+  <div class="permission-bg">
+    <div class="eyebrow">Доступ к сервису</div>
+    <h1>Проверяем доступ</h1>
+    <p>Запрашиваем номер телефона</p>
+  </div>
+  <section class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h2>Поделиться номером телефона?</h2>
+    ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
+    <button class="btn" data-go="${next}">Поделиться</button>
+    <button class="btn ghost" data-go="D02">Не делиться</button>
+  </section>`;
+
+const controllerPhonePrompt = (declined = false) => `
+  <div class="permission-bg">
+    <div class="eyebrow">Доступ к сервису</div>
+    <h1>Проверяем доступ</h1>
+    <p>Запрашиваем номер телефона</p>
+  </div>
+  <section class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <h2>Поделиться номером телефона?</h2>
+    ${declined ? "<p>Чтобы продолжить, поделитесь номером телефона.</p>" : ""}
+    <button class="btn" data-go="C03">Поделиться</button>
+    <button class="btn ghost" data-go="C02">Не делиться</button>
+  </section>`;
+
 const screens = {
   driver: [
-    ["D01","Загрузка и проверка","<div class='eyebrow'>Добро пожаловать</div><h1>Топливо рядом</h1><p>Проверяем ваш профиль MAX и доступ к сервису.</p><div class='card soft' style='text-align:center;padding:28px'><div style='font-size:36px'>⏳</div><b>Загрузка профиля…</b></div><button class='btn' data-go='D02'>Продолжить как водитель</button>"],
-    ["D02","Создание учётной записи","<div class='eyebrow'>Профиль MAX</div><h1>Подключите профиль</h1><p>Данные профиля будут получены из MAX.</p><div class='card'><div class='listitem'><small>MAX ID</small><br><b>344346381135</b></div><div class='listitem'><small>Телефон</small><br><b>+7 911 777-55-51</b></div><div class='hint'>Поля показаны для прототипа. Ручное редактирование не предусмотрено.</div></div><button class='btn' data-go='D04'>Создать учётную запись</button><button class='btn ghost' data-go='D03'>Показать состояние «нетдоступа»</button>"],
-    ["D03","Нет доступа","<div class='warning-icon'>!</div><h1>Учётная запись неактивна</h1><p>Создание и использование новых QR-кодов недоступно. Обратитесь к администратору.</p><button class='btn ghost' data-go='D01'>Повторить проверку</button>"],
-    ["D04","Главная водителя","<div class='eyebrow'>Здравствуйте, Максим</div><h1>Ваши автомобили</h1><div class='card'><div class='row'><div><div class='plate'>А123ВС 78</div><div class='hint'>Личный автомобиль</div></div><span class='pill'>20 из 30 л</span></div><button class='btn secondary' data-go='D06'>Открыть автомобиль</button></div><div class='card'><div class='row'><div><div class='plate'>О456КТ 78</div><div class='hint'>Личный автомобиль</div></div><span class='pill'>30 из 30 л</span></div><button class='btn secondary' data-go='D06'>Открыть автомобиль</button></div><button class='btn' data-go='D08'>Создать QR</button><button class='btn ghost' data-go='D05'>＋ Добавить машину</button><button class='btn ghost' data-go='D10'>История QR</button>"],
-    ["D05","Добавление машины","<button class='back' data-go='D04'>← Назад</button><h1>Добавить автомобиль</h1><p>Можно зарегистрировать до двух машин.</p><div class='field'><label>Государственный номер</label><input id='plate' placeholder='Например, А123ВС78' maxlength='15'><div class='hint'>От 1 до 15 символов. Категория по умолчанию — личная.</div></div><button class='btn' data-action='add-car'>Добавить автомобиль</button><div class='note' style='margin-top:14px'>Достигнут лимит в 2 машины? Кнопка добавления будет недоступна.</div>"],
-    ["D06","Карточка машины","<button class='back' data-go='D04'>← К автомобилям</button><div class='card soft' style='margin-top:18px'><div class='eyebrow'>Личный автомобиль</div><div class='plate' style='font-size:25px;margin:8px 0'>А123ВС 78</div><div class='balance'>Доступно 20 л из 30 л</div></div><button class='btn' data-go='D08'>Создать QR</button><button class='btn secondary' data-go='D07'>Изменить госномер</button><button class='btn ghost' data-go='D10'>История QR этой машины</button><p class='hint'>Удаление машины и изменение категории пока не предусмотрены.</p>"],
-    ["D07","Изменение номера","<button class='back' data-go='D06'>← Назад</button><h1>Изменить номер</h1><div class='field'><label>Государственный номер</label><input value='А123ВС78' maxlength='15'></div><button class='btn' data-action='save-plate'>Сохранить</button><button class='btn ghost' data-go='D06'>Отмена</button>"],
-    ["D08","Создание QR","<button class='back' data-go='D04'>← На главную</button><h1>Новый QR-код</h1><div class='field'><label>Автомобиль</label><select><option>А123ВС 78 · доступно 20 л</option><option>О456КТ 78 · доступно 30 л</option></select></div><div class='field'><label>Вид топлива</label><div class='fuel-grid'><button class='chip selected'>АИ-92</button><button class='chip'>АИ-95</button><button class='chip'>АИ-95+</button><button class='chip'>АИ-98</button><button class='chip'>АИ-100</button><button class='chip'>ДТ</button></div></div><div class='field'><label>Количество топлива</label><div class='stepper'><button data-action='minus'>−</button><div><span class='litres' id='litres'>20</span> л</div><button data-action='plus'>＋</button></div><div class='hint'>Минимум 10 л · шаг 10 л · доступно 20 л</div></div><button class='btn' data-action='create-qr'>Создать QR-код</button><div class='hint' style='margin-top:12px'>Создание QR не списывает лимит. Списание произойдёт после подтверждения контролёром.</div>"],
-    ["D09","Активный QR","<button class='back' data-go='D04'>← На главную</button><div class='pill' style='margin-top:15px'>● Активен</div><h1>Покажите QR контролёру</h1><div class='qr' aria-label='Демонстрационный QR-код'></div><div class='card soft'><div class='row'><b>А123ВС 78</b><b>АИ-95 · 20 л</b></div><div class='hint'>Действует до 10:30 завтра · срок действия 24 часа</div></div><button class='btn secondary' data-action='toast'>На весь экран</button><button class='btn ghost' data-go='D10'>История QR</button>"],
-    ["D10","История QR","<button class='back' data-go='D04'>← На главную</button><h1>История QR</h1><div class='card'><div class='listitem' data-go='D11'><div class='row'><b>А123ВС 78 · АИ-95</b><span class='pill'>Активен</span></div><div class='hint'>20 л · Сегодня, 09:41　›</div></div><div class='listitem' data-go='D11'><div class='row'><b>О456КТ 78 · ДТ</b><span class='pill gray'>Использован</span></div><div class='hint'>10 л · Вчера, 17:20　›</div></div><div class='listitem' data-go='D11'><div class='row'><b>А123ВС 78 · АИ-92</b><span class='pill amber'>Истёк</span></div><div class='hint'>10 л · 12 мая, 08:10　›</div></div></div><p class='hint'>История QR по всем вашим автомобилям.</p>"],
-    ["D11","Детали QR","<button class='back' data-go='D10'>← К истории</button><h1>Детали QR</h1><div class='card'><div class='row'><b>Статус</b><span class='pill'>Активен</span></div><div class='listitem'><small>Автомобиль</small><br><b>А123ВС 78</b></div><div class='listitem'><small>Топливо и количество</small><br><b>АИ-95 · 20 л</b></div><div class='listitem'><small>Создан</small><br><b>Сегодня, 09:41</b></div><div class='listitem'><small>Действует до</small><br><b>Завтра, 09:41</b></div></div><button class='btn secondary' data-go='D09'>Показать QR</button>"],
-    ["D12","Ошибки и ограничения","<button class='back' data-go='D04'>← На главную</button><h1>Состояния и ошибки</h1><div class='card'><div class='listitem'>⚠️ Для машины уже создан активный QR</div><div class='listitem'>⚠️ Недостаточно доступного лимита</div><div class='listitem'>⚠️ QR-код истёк</div><div class='listitem'>⚠️ Учётная запись неактивна</div><div class='listitem'>⚠️ Машина не найдена</div><div class='listitem'>⚠️ Нет соединения. Попробуйте ещё раз.</div></div>"]
+    ["D01","Проверка доступа",phonePrompt(false,"D04")],
+    ["D02","Отказ в передаче телефона",phonePrompt(true,"D04")],
+
+    ["D03","Нет доступа",
+      `<div class="warning-icon">!</div>
+       <h1>Учётная запись неактивна</h1>
+       <p>Создание и использование новых QR-кодов недоступно. Обратитесь к администратору.</p>
+       <button class="btn ghost" data-go="D01">Повторить проверку</button>`],
+
+    ["D04","Главная водителя",
+      `<div class="eyebrow">Ваши автомобили</div>
+       <h1>Автомобили</h1>
+       <div class="card">
+         <div class="row">
+           <div><div class="plate">А123ВС 78</div><div class="hint">Личный автомобиль</div></div>
+           <span class="pill">20 из 30 л</span>
+         </div>
+         <button class="btn secondary" data-go="D06">Открыть автомобиль</button>
+       </div>
+       <div class="card">
+         <div class="row">
+           <div><div class="plate">О456КТ 78</div><div class="hint">Личный автомобиль</div></div>
+           <span class="pill">30 из 30 л</span>
+         </div>
+         <button class="btn secondary" data-go="D06">Открыть автомобиль</button>
+       </div>
+       <button class="btn" data-go="D08">Создать QR</button>
+       <button class="btn ghost" data-go="D05">＋ Добавить машину</button>
+       <button class="btn ghost" data-go="D10">История QR</button>`],
+
+    ["D05","Добавление машины",
+      `<button class="back" data-go="D04">← Назад</button>
+       <h1>Добавить автомобиль</h1>
+       <p>Можно зарегистрировать до двух машин.</p>
+       <div class="field">
+         <label>Государственный номер</label>
+         <input id="plate" placeholder="Например, А123ВС78" maxlength="15">
+         <div class="hint">От 1 до 15 символов. Категория по умолчанию — личная.</div>
+       </div>
+       <button class="btn" data-action="add-car">Добавить автомобиль</button>`],
+
+    ["D06","Карточка машины",
+      `<button class="back" data-go="D04">← К автомобилям</button>
+       <div class="card soft" style="margin-top:18px">
+         <div class="eyebrow">Личный автомобиль</div>
+         <div class="plate" style="font-size:25px;margin:8px 0">А123ВС 78</div>
+         <div class="balance">Доступно 20 л из 30 л</div>
+       </div>
+       <button class="btn" data-go="D08">Создать QR</button>
+       <button class="btn secondary" data-go="D07">Изменить госномер</button>
+       <button class="btn ghost" data-go="D10">История QR этой машины</button>
+       <p class="hint">Удаление машины и изменение категории пока не предусмотрены.</p>`],
+
+    ["D07","Изменение номера",
+      `<button class="back" data-go="D06">← Назад</button>
+       <h1>Изменить номер</h1>
+       <div class="field">
+         <label>Государственный номер</label>
+         <input value="А123ВС78" maxlength="15">
+       </div>
+       <button class="btn" data-action="save-plate">Сохранить</button>
+       <button class="btn ghost" data-go="D06">Отмена</button>`],
+
+    ["D08","Создание QR",
+      `<button class="back" data-go="D04">← На главную</button>
+       <h1>Новый QR-код</h1>
+       <div class="field">
+         <label for="car-select">Автомобиль</label>
+         <select id="car-select" class="wide-select">
+           <option>А123ВС 78</option>
+           <option>О456КТ 78</option>
+         </select>
+       </div>
+       <div class="field">
+         <label for="fuel-select">Вид топлива</label>
+         <select id="fuel-select" class="wide-select">
+           <option value="" selected disabled>Выберите вид топлива</option>
+           <option>АИ-92</option>
+           <option>АИ-95</option>
+           <option>АИ-95+</option>
+           <option>АИ-98</option>
+           <option>АИ-100</option>
+           <option>ДТ</option>
+           <option>ДТ+</option>
+           <option>Пропан-бутан</option>
+         </select>
+       </div>
+       <div class="field">
+         <label>Количество топлива</label>
+         <div class="card soft" style="margin:0">
+           <b>20 л</b>
+           <div class="hint">Доступно для выбранного автомобиля</div>
+         </div>
+       </div>
+       <button class="btn" data-action="create-qr">Создать QR-код</button>
+       <div class="hint" style="margin-top:12px">QR действует 24 часа. Лимит спишется после сканирования.</div>`],
+
+    ["D09","Активный QR",
+      `<button class="back" data-go="D04">← На главную</button>
+       <div class="pill" style="margin-top:15px">● Активен</div>
+       <h1>Покажите QR контролёру</h1>
+       <div class="qr" aria-label="Демонстрационный QR-код"></div>
+       <div class="card soft">
+         <div class="row"><b>А123ВС 78</b><b>АИ-95 · 20 л</b></div>
+         <div class="hint">Действует до 10:30 08.12.2026</div>
+       </div>
+       <button class="btn secondary" data-action="toast">На весь экран</button>
+       <button class="btn ghost" data-go="D10">История QR</button>`],
+
+    ["D10","История QR",
+      `<button class="back" data-go="D04">← На главную</button>
+       <h1>История QR</h1>
+       <div class="card">
+         <div class="listitem" data-go="D11">
+           <div class="row"><b>А123ВС 78 · АИ-95</b><span class="pill">Активен</span></div>
+           <div class="hint">20 л · Сегодня, 09:41　›</div>
+         </div>
+         <div class="listitem" data-go="D11">
+           <div class="row"><b>О456КТ 78 · ДТ</b><span class="pill gray">Использован</span></div>
+           <div class="hint">10 л · Вчера, 17:20　›</div>
+         </div>
+         <div class="listitem" data-go="D11">
+           <div class="row"><b>А123ВС 78 · АИ-92</b><span class="pill amber">Истёк</span></div>
+           <div class="hint">10 л · 12 мая, 08:10　›</div>
+         </div>
+       </div>
+       <p class="hint">История QR по всем вашим автомобилям.</p>`],
+
+    ["D11","Детали QR",
+      `<button class="back" data-go="D10">← К истории</button>
+       <h1>Детали QR</h1>
+       <div class="card">
+         <div class="row"><b>Статус</b><span class="pill">Активен</span></div>
+         <div class="listitem"><small>Автомобиль</small><br><b>А123ВС 78</b></div>
+         <div class="listitem"><small>Топливо и количество</small><br><b>АИ-95 · 20 л</b></div>
+         <div class="listitem"><small>Создан</small><br><b>Сегодня, 09:41</b></div>
+         <div class="listitem"><small>Действует до</small><br><b>10:30 08.12.2026</b></div>
+       </div>
+       <button class="btn secondary" data-go="D09">Показать QR</button>`],
+
+    ["D12","Ошибки и ограничения",
+      `<button class="back" data-go="D04">← На главную</button>
+       <h1>Состояния и ошибки</h1>
+       <div class="card">
+         <div class="listitem">⚠️  Для машины уже создан активный QR</div>
+         <div class="listitem">⚠️  Недостаточно доступного лимита</div>
+         <div class="listitem">⚠️  QR-код истёк</div>
+         <div class="listitem">⚠️  Учётная запись неактивна</div>
+         <div class="listitem">⚠️  Машина не найдена</div>
+         <div class="listitem">⚠️  Нет соединения. Попробуйте ещё раз.</div>
+       </div>`]
   ],
+
   controller: [
-    ["C01","Проверка доступа","<div class='eyebrow'>Профиль MAX</div><h1>Проверяем доступ</h1><p>Проверяем активность учётной записи контролёра.</p><div class='card soft' style='text-align:center;padding:28px'>⏳<br><b>Загрузка…</b></div><button class='btn' data-go='C03'>Продолжить как контролёр</button><button class='btn ghost' data-go='C02'>Показать «нет доступа»</button>"],
-    ["C02","Нет доступа","<div class='warning-icon'>!</div><h1>Нет доступа к сканированию</h1><p>Учётную запись контролёра создаёт администратор. Обратитесь к нему, чтобы подключиться.</p><button class='btn ghost' data-go='C01'>Повторить проверку</button>"],
-    ["C03","Сканер контролёра","<div class='eyebrow'>Контролёр · АЗС</div><h1>Сканирование QR</h1><p>Наведите камеру на QR-код водителя.</p><div class='card soft' style='text-align:center;padding:24px;font-size:48px'>▦<div class='hint'>Камера готова к работе</div></div><button class='btn' data-go='C04'>Открыть камеру</button><button class='btn ghost' data-go='C08'>Посмотреть ошибки сканирования</button>"],
-    ["C04","Наведение камеры","<button class='back' data-go='C03'>← Закрыть камеру</button><div class='scanner' style='margin-top:16px'><div class='scanframe'></div><div class='scanlabel'>Наведите камеру на QR-код</div></div><button class='btn' data-go='C05'>Показать найденный QR</button><div class='hint'>В реальном приложении требуется разрешение на камеру.</div>"],
-    ["C05","Данные QR","<button class='back' data-go='C04'>← Сканировать снова</button><div class='pill' style='margin-top:14px'>QR активен</div><h1>Проверьте данные</h1><div class='card'><div class='listitem'><small>Государственный номер</small><br><b>А123ВС 78</b></div><div class='listitem'><small>Топливо</small><br><b>АИ-95</b></div><div class='listitem'><small>Количество</small><br><b>20 л</b></div><div class='listitem'><small>Статус</small><br><b>Активен · не истёк</b></div></div><div class='note'>Перед подтверждением сервер должен проверить QR и лимит. В описанной архитектуре отдельный метод предпросмотра не указан.</div><button class='btn' data-go='C06'>Перейти к подтверждению</button>"],["C06","Подтверждение выдачи","<button class='back' data-go='C05'>← Назад</button><h1>Подтвердить выдачу?</h1><div class='card soft'><div class='row'><b>А123ВС 78</b><span>АИ-95</span></div><div class='hint' style='font-size:16px;margin-top:12px'><b>20 л</b></div></div><p>После подтверждения QR станет использованным, а остаток лимита уменьшится.</p><button class='btn' data-go='C07'>Подтвердить выдачу</button><button class='btn ghost' data-go='C03'>Отмена</button>"],
-    ["C07","Успешное сканирование","<div class='success-icon'>✓</div><div class='pill'>Выдача подтверждена</div><h1 style='text-align:center'>Готово!</h1><div class='card'><div class='row'><b>А123ВС 78</b><b>АИ-95</b></div><p style='text-align:center;margin-bottom:0'>Выдано 20 л топлива</p></div><button class='btn' data-go='C03'>Сканировать следующий QR</button>"],
-    ["C08","Ошибки сканирования","<button class='back' data-go='C03'>← К сканеру</button><h1>Не удалось подтвердить</h1><div class='card'><div class='listitem'>QR-код не распознан</div><div class='listitem'>QR-код не найден</div><div class='listitem'>QR уже использован</div><div class='listitem'>QR истёк</div><div class='listitem'>Недостаточно остатка лимита</div><div class='listitem'>Учётная запись контролёра неактивна</div><div class='listitem'>Нет соединения с сервером</div></div><button class='btn' data-go='C04'>Повторить сканирование</button>"]
+    ["C01","Проверка доступа",controllerPhonePrompt(false)],
+    ["C02","Отказ в передаче телефона",controllerPhonePrompt(true)],
+
+    ["C03","Сканер контролёра",
+      `<div class="eyebrow">Контролёр · АЗС</div>
+       <h1>Сканирование QR</h1>
+       <p>Наведите камеру на QR-код водителя.</p>
+       <div class="card soft" style="text-align:center;padding:24px;font-size:48px">
+         ▦<div class="hint">Камера готова к работе</div>
+       </div>
+       <button class="btn" data-go="C04">Открыть камеру</button>
+       <button class="btn ghost" data-go="C08">Посмотреть ошибки сканирования</button>`],
+
+    ["C04","Наведение камеры",
+     `<button class="back" data-go="C03">← Закрыть камеру</button>
+       <div class="scanner" style="margin-top:16px">
+         <div class="scanframe"></div>
+         <div class="scanlabel">Наведите камеру на QR-код</div>
+       </div>
+       <button class="btn" data-go="C05">Показать найденный QR</button>
+       <div class="hint">В реальном приложении требуется разрешение на камеру.</div>`],
+
+    ["C05","Данные QR",
+      `<button class="back" data-go="C04">← Сканировать снова</button>
+       <div class="pill" style="margin-top:14px">QR проверен</div>
+       <h1>Проверьте данные</h1>
+       <div class="card">
+         <div class="listitem"><small>Государственный номер</small><br><b>А123ВС 78</b></div>
+         <div class="listitem"><small>Топливо</small><br><b>АИ-95</b></div>
+         <div class="listitem"><small>Количество</small><br><b>20 л</b></div>
+         <div class="listitem">
+           <small>Статус / срок действия</small><br>
+           <b>Активен до 10:30 09.12.2026</b>
+         </div>
+       </div>
+       <div class="note">Перед подтверждением сервер должен проверить QR и лимит. В архитектуре отдельный метод предпросмотра не указан.</div>
+       <button class="btn" data-go="C06">Перейти к подтверждению</button>`],
+
+    ["C06","Подтверждение выдачи",
+      `<button class="back" data-go="C05">← Назад</button>
+       <h1>Подтвердить выдачу?</h1>
+       <div class="card soft">
+         <div class="row"><b>А123ВС 78</b><span>АИ-95</span></div>
+         <div class="hint" style="font-size:16px;margin-top:12px"><b>20 л</b></div>
+       </div>
+       <p>После подтверждения QR станет использованным, а остаток лимита уменьшится.</p>
+       <button class="btn" data-go="C07">Подтвердить выдачу</button>
+       <button class="btn ghost" data-go="C03">Отмена</button>`],
+
+    ["C07","Успешное сканирование",
+      `<div class="success-icon">✓</div>
+       <div class="pill">Выдача подтверждена</div>
+       <h1 style="text-align:center">Готово!</h1>
+       <div class="card">
+         <div class="row"><b>А123ВС 78</b><b>АИ-95</b></div>
+         <p style="text-align:center;margin-bottom:0">Выдано 20 л топлива</p>
+       </div>
+       <button class="btn" data-go="C03">Сканировать следующий QR</button>`],
+
+    ["C08","Ошибки сканирования",
+      `<button class="back" data-go="C03">← К сканеру</button>
+       <h1>Не удалось подтвердить</h1>
+       <div class="card">
+         <div class="listitem">QR-код не распознан</div>
+         <div class="listitem">QR-код не найден</div>
+         <div class="listitem">QR уже использован</div>
+         <div class="listitem">QR истёк</div>
+         <div class="listitem">Недостаточно остатка лимита</div>
+         <div class="listitem">Учётная запись контролёра неактивна</div>
+         <div class="listitem">Нет соединения с сервером</div>
+       </div>
+       <button class="btn" data-go="C04">Повторить сканирование</button>`]
   ]
 };
 
@@ -195,31 +450,36 @@ let currentScreen = "D04";
 
 function fillScreenPicker() {
   const picker = document.getElementById("screen");
-  picker.innerHTML = screens[currentRole].map(([id,name]) =>
-    `<option value="${id}">${id} · ${name}</option>`
-  ).join("");
-  if (!screens[currentRole].some(s => s[0] === currentScreen)) {
-    currentScreen = screens[currentRole][0][0];
+  picker.innerHTML = screens[currentRole]
+    .map(([id,name]) => `<option value="${id}">${id} · ${name}</option>`)
+    .join("");
+
+  if (!screens[currentRole].some(screen => screen[0] === currentScreen)) {
+    currentScreen = currentRole === "driver" ? "D04" : "C03";
   }
   picker.value = currentScreen;
   render();
 }
 
 function render() {
-  const item = screens[currentRole].find(s => s[0] === currentScreen);
-  if (!item) return;
-  document.getElementById("view").innerHTML = item[2];
+  const screen = screens[currentRole].find(item => item[0] === currentScreen);
+  if (!screen) return;
+
+  document.getElementById("view").innerHTML = screen[2];
   document.getElementById("screen").value = currentScreen;
+
   const nav = currentRole === "driver"
     ? [["D04","⌂","Главная"],["D08","＋","Создать QR"],["D10","▤","История"]]
     : [["C03","▦","Сканер"],["C08","!","Ошибки"]];
+
   document.getElementById("nav").innerHTML = nav.map(([id,icon,label]) =>
-    `<button class="navbtn ${currentScreen===id?'active':''}" data-go="${id}"><b>${icon}</b>${label}</button>`
+    `<button class="navbtn ${currentScreen===id ? "active" : ""}" data-go="${id}">
+      <b>${icon}</b>${label}
+    </button>`
   ).join("");
 }
-
-function go(id) {
-  if (!screens[currentRole].some(s => s[0] === id)) return;
+  function go(id) {
+  if (!screens[currentRole].some(screen => screen[0] === id)) return;
   currentScreen = id;
   render();
 }
@@ -232,25 +492,24 @@ function toast(message) {
   window.toastTimer = setTimeout(() => el.style.display = "none", 2400);
 }
 
-document.getElementById("role").addEventListener("change", e => {
-  currentRole = e.target.value;
+document.getElementById("role").addEventListener("change", event => {
+  currentRole = event.target.value;
   currentScreen = currentRole === "driver" ? "D04" : "C03";
   fillScreenPicker();
 });
-document.getElementById("screen").addEventListener("change", e => go(e.target.value));
 
-document.addEventListener("click", e => {
-  const goButton = e.target.closest("[data-go]");
-  if (goButton) { go(goButton.dataset.go); return; }
+document.getElementById("screen").addEventListener("change", event => {
+  go(event.target.value);
+});
 
-  const chip = e.target.closest(".chip");
-  if (chip) {
-    document.querySelectorAll(".chip").forEach(c => c.classList.remove("selected"));
-    chip.classList.add("selected");
+document.addEventListener("click", event => {
+  const goButton = event.target.closest("[data-go]");
+  if (goButton) {
+    go(goButton.dataset.go);
     return;
   }
 
-  const action = e.target.closest("[data-action]")?.dataset.action;
+  const action = event.target.closest("[data-action]")?.dataset.action;
   if (!action) return;
 
   if (action === "add-car") {
@@ -265,14 +524,12 @@ document.addEventListener("click", e => {
     toast("Демонстрация: номер сохранён");
     go("D06");
   } else if (action === "create-qr") {
-    toast("Демонстрация: QR-код создан");
-    go("D09");
-} else if (action === "plus" || action === "minus") {
-    const el = document.getElementById("litres");
-    if (el) {
-      let value = Number(el.textContent);
-      value = action === "plus" ? Math.min(value + 10, 20) : Math.max(value - 10, 10);
-      el.textContent = value;
+    const fuel = document.getElementById("fuel-select")?.value;
+    if (!fuel) {
+      toast("Выберите вид топлива");
+    } else {
+      toast("Демонстрация: QR-код создан");
+      go("D09");
     }
   } else if (action === "toast") {
     toast("Демонстрационный режим полного экрана");
